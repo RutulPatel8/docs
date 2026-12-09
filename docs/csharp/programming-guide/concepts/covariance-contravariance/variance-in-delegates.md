@@ -1,12 +1,12 @@
 ---
 title: "Variance in Delegates"
 description: Learn how the variance support in .NET allows you to match method signatures with delegate types in all delegates.
-ms.date: 07/20/2015
+ms.date: 12/09/2026
 ms.assetid: 19de89d2-8224-4406-8964-2965b732b890
 ---
 # Variance in Delegates (C#)
 
-.NET Framework 3.5 introduced variance support for matching method signatures with delegate types in all delegates in C#. This means that you can assign to delegates not only methods that have matching signatures, but also methods that return more derived types (covariance) or that accept parameters that have less derived types (contravariance) than that specified by the delegate type. This includes both generic and non-generic delegates.
+C# 2.0, which shipped with .NET Framework 2.0, introduced variance when converting a method group to a delegate type. A method can return a more derived type than the delegate's return type (covariance) or accept a less derived type than the delegate's parameter type (contravariance). This applies to both generic and non-generic delegates.
 
  For example, consider the following code, which has two classes and two delegates: generic and non-generic.
 
@@ -62,9 +62,9 @@ SampleGenericDelegate<Second, First> dGenericConversion = AFirstRSecond;
 
 ## Variance in Generic Type Parameters
 
- In .NET Framework 4 or later you can enable implicit conversion between delegates, so that generic delegates that have different types specified by generic type parameters can be assigned to each other, if the types are inherited from each other as required by variance.
+C# 4 introduced variance in generic delegate type parameters. This feature allows implicit conversions between constructed types of the same generic delegate when their type arguments meet the variance rules.
 
- To enable implicit conversion, you must explicitly declare generic parameters in a delegate as covariant or contravariant by using the `in` or `out` keyword.
+Use the `out` keyword to declare a covariant type parameter or the `in` keyword to declare a contravariant type parameter.
 
  The following code example shows how you can create a delegate that has a covariant generic type parameter.
 
