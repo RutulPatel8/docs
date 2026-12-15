@@ -1,7 +1,7 @@
 ---
 title: .NET Runtime Identifier (RID) catalog
 description: Learn about the runtime identifier (RID) and how RIDs are used in .NET.
-ms.date: 10/27/2023
+ms.date: 12/15/2026
 ms.custom: linux-related-content
 ---
 # .NET RID Catalog
@@ -20,28 +20,11 @@ A single RID can be set in the [`<RuntimeIdentifier>`](project-sdk/msbuild-props
 - [dotnet run](./tools/dotnet-run.md)
 - [dotnet store](./tools/dotnet-store.md)
 
-RIDs that represent concrete operating systems usually follow this pattern: `[os].[version]-[architecture]-[additional qualifiers]` where:
-
-- `[os]` is the operating/platform system moniker. For example, `ubuntu`.
-
-- `[version]` is the operating system version in the form of a dot-separated (`.`) version number. For example, `15.10`.
-
-  The version **shouldn't** be a marketing version, as marketing versions often represent multiple discrete versions of the operating system with varying platform API surface area.
-
-- `[architecture]` is the processor architecture. For example: `x86`, `x64`, `arm`, or `arm64`.
-
-- `[additional qualifiers]` further differentiate different platforms. For example: `aot`.
-
 ## RID graph
 
-The RID graph or runtime fallback graph is a list of RIDs that are compatible with each other.
+The RID graph defines which runtime identifiers NuGet can fall back to when a package doesn't provide assets for the requested RID. Starting in .NET 8, the SDK defaults to the [smaller portable RID graph](./compatibility/sdk/8.0/rid-graph.md) during package restore. Portable RIDs, such as `linux-x64` and `osx-arm64`, apply across OS versions or distributions.
 
-These RIDs are defined in [PortableRuntimeIdentifierGraph.json](https://github.com/dotnet/runtime/blob/main/src/libraries/Microsoft.NETCore.Platforms/src/PortableRuntimeIdentifierGraph.json) in the [`dotnet/runtime`](https://github.com/dotnet/runtime) repository. In this file, you can see that all RIDs, except for the base one, contain an `"#import"` statement. These statements indicate compatible RIDs.
-
-Before .NET 8, version-specific and distro-specific RIDs were regularly added to the [*runtime.json*](https://github.com/dotnet/runtime/blob/main/src/libraries/Microsoft.NETCore.Platforms/src/runtime.json) file, which is located in the `dotnet/runtime` repository. This graph is no longer updated and exists as a backwards compatibility option. Developers should [use RIDs that are non-version-specific and non-distro-specific](#using-rids).
-
-When NuGet restores packages, it tries to find an exact match for the specified runtime.
-If an exact match is not found, NuGet walks back the graph until it finds the closest compatible system according to the RID graph.
+During restore, NuGet first looks for assets with the requested RID. If there's no exact match, NuGet considers compatible RIDs in the fallback order defined by the graph. In [PortableRuntimeIdentifierGraph.json](https://github.com/dotnet/runtime/blob/main/src/libraries/Microsoft.NETCore.Platforms/src/PortableRuntimeIdentifierGraph.json), each `"#import"` entry lists the immediate fallbacks for a RID.
 
 The following example is the actual entry for the `osx-x64` RID:
 
@@ -51,9 +34,9 @@ The following example is the actual entry for the `osx-x64` RID:
 }
 ```
 
-The above RID specifies that `osx-x64` imports `unix-x64`. So, when NuGet restores packages, it tries to find an exact match for  `osx-x64` in the package. If NuGet can't find the specific runtime, it can restore packages that specify `unix-x64` runtimes, for example.
+For `osx-x64`, NuGet looks for `osx-x64` assets first and can fall back to assets for compatible RIDs such as `unix-x64`.
 
-The following example shows a slightly bigger RID graph also defined in the *runtime.json*  file:
+The following example shows part of the portable RID graph:
 
 ```
     linux-arm64     linux-x64
@@ -65,11 +48,21 @@ The following example shows a slightly bigger RID graph also defined in the *run
                unix
                  |
                 any
+                 |
+                base
 ```
 
 Alternatively, you can use the [RidGraph](https://github.com/0xced/RidGraph) tool to easily visualize the RID graph (or any subset of the graph).
 
-All RIDs eventually map back to the root `any` RID.
+In the portable graph, `any` imports `base`, which has no fallbacks.
+
+### Compatibility with the legacy RID graph
+
+.NET 7 and earlier used the larger [legacy RID graph](https://github.com/dotnet/runtime/blob/main/src/libraries/Microsoft.NETCore.Platforms/src/runtime.json), which included version-specific and distribution-specific identifiers, such as `ubuntu.22.04-x64`. The legacy graph is frozen. For migration guidance and the SDK compatibility switch, see [Smaller RID graph](./compatibility/sdk/8.0/rid-graph.md).
+
+Starting in .NET 8, the runtime also [selects RID-specific assets using a known set of portable RIDs](./compatibility/deployment/8.0/rid-asset-list.md). If your app uses package assets that might be ignored at run time, see [NETSDK1206](./tools/sdk-errors/netsdk1206.md). For the RID reported by <xref:System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier?displayProperty=nameWithType>, see [RuntimeIdentifier returns platform for which runtime was built](./compatibility/core-libraries/8.0/runtimeidentifier.md).
+
+### RID naming and casing
 
 There are some considerations about RIDs that you have to keep in mind when working with them:
 
@@ -85,9 +78,6 @@ There are some considerations about RIDs that you have to keep in mind when work
 To be able to use RIDs, you have to know which RIDs exist. For the latest and complete version, see the [PortableRuntimeIdentifierGraph.json](https://github.com/dotnet/runtime/blob/main/src/libraries/Microsoft.NETCore.Platforms/src/PortableRuntimeIdentifierGraph.json) in the [`dotnet/runtime`](https://github.com/dotnet/runtime) repository.
 
 RIDs that are considered 'portable'&mdash;that is, aren't tied to a specific version or OS distribution&mdash;are the recommended choice. This means that portable RIDs should be used for both [building a platform-specific application](./deploying/index.md#native-dependencies) and [creating a NuGet package with RID-specific assets](/nuget/create-packages/supporting-multiple-target-frameworks#architecture-specific-folders).
-
-> [!IMPORTANT]
-> Starting with .NET 8, the default behavior of the .NET SDK and runtime is to only consider non-version-specific and non-distro-specific RIDs. When restoring and building, the SDK [uses a smaller portable RID graph](./compatibility/sdk/8.0/rid-graph.md). The <xref:System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier?displayProperty=nameWithType> [returns the platform for which the runtime was built](./compatibility/core-libraries/8.0/runtimeidentifier.md). At runtime, .NET finds [RID-specific assets using a known set of portable RIDs](./compatibility/deployment/8.0/rid-asset-list.md). When building an application with RID-specific assets that may be ignored at runtime, the SDK will emit a warning: [NETSDK1206](./tools/sdk-errors/netsdk1206.md).
 
 ### Loading assets for a specific OS version or distribution
 
