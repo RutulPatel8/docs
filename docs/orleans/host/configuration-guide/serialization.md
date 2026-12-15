@@ -1,7 +1,7 @@
 ---
 title: Serialization in Orleans
 description: Learn about serialization and custom serializers in .NET Orleans.
-ms.date: 05/23/2025
+ms.date: 12/15/2026
 ms.topic: overview
 uid: orleans-serialization
 zone_pivot_groups: orleans-version
@@ -148,6 +148,16 @@ In the preceding code:
 Orleans supports serialization of types in type hierarchies (types deriving from other types). If a foreign type might appear in a type hierarchy (e.g., as the base class for one of your own types), you must additionally implement the <xref:Orleans.IPopulator`2?displayProperty=nameWithType> interface. Consider the following example:
 
 :::code source="./snippets/serialization/SurrogateExamples.cs" id="surrogate_class_with_populator":::
+
+### Serialize a generic foreign type
+
+You can register a converter for a generic foreign type. Use matching type parameters and constraints in the foreign type, surrogate, and converter. This example reuses the base class, its converter, and the derived class from the preceding example.
+
+:::code source="./snippets/serialization/GenericSurrogateExamples.cs" id="generic_surrogate":::
+
+The surrogate stores the payload as `T`, so Orleans uses the serializer for the payload type. The following example constructs an envelope with the concrete derived type and verifies that its inherited and declared fields survive the round trip.
+
+:::code source="./snippets/serialization/GenericSurrogateExamples.cs" id="generic_surrogate_round_trip":::
 
 ## Versioning rules
 
