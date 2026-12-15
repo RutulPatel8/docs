@@ -1,7 +1,7 @@
 ---
 title: Grain persistence
 description: Learn about grain persistence in .NET Orleans.
-ms.date: 02/06/2026
+ms.date: 12/15/2026
 ms.topic: overview
 zone_pivot_groups: orleans-version
 ms.custom: sfi-ropc-nochange
@@ -98,6 +98,14 @@ See the [Failure modes](#failure-modes) section below for details on error handl
 ### Clear state
 
 The <xref:Orleans.Grain`1.ClearStateAsync*> method clears the grain's state in storage. Depending on the provider, this operation might optionally delete the grain state entirely.
+
+### Detect concurrent updates with ETags
+
+Storage providers can use an ETag to identify the version of a grain's persisted state. When a provider uses ETags, `ReadStateAsync` refreshes both the state and its ETag. During a write or clear, the provider can compare the grain's ETag with the stored version to detect a change made since the state was read.
+
+If a provider reports an <xref:Orleans.Storage.InconsistentStateException>, the in-memory state might be stale. Read the latest state before deciding whether to reapply the intended update. Retrying the same write with a stale ETag doesn't resolve the conflict. If a grain allows interleaved requests, coordinate updates to the same state so writes don't overlap.
+
+The provider controls how ETags are updated after a successful write or clear. Some providers don't use ETags. Treat the value as opaque and check your provider's behavior. For more information, see [Storage provider semantics](#storage-provider-semantics).
 
 ## Get started
 
@@ -278,7 +286,7 @@ Create a custom storage provider by implementing this interface and [registering
 
 ### Storage provider semantics
 
-An opaque provider-specific <xref:Orleans.GrainState.Etag*> value (`string`) *may* be set by a storage provider as part of the grain state metadata populated when the state was read. Some providers may choose to leave this as `null` if they don't use `Etag`s.
+An opaque provider-specific <xref:Orleans.GrainState.Etag*> value (`string`) may be set by a storage provider as part of the grain state metadata populated when the state was read. Providers that don't use ETags may leave this value as `null`.
 
 Any attempt to perform a write operation when the storage provider detects an `Etag` constraint violation *should* cause the write <xref:System.Threading.Tasks.Task> to be faulted with transient error <xref:Orleans.Storage.InconsistentStateException> and wrapping the underlying storage exception.
 
