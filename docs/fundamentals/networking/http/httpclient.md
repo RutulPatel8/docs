@@ -1,7 +1,7 @@
 ---
 title: Make HTTP requests with the HttpClient
 description: Learn how to make HTTP requests and handle responses with the HttpClient in .NET.
-ms.date: 12/09/2026
+ms.date: 12/15/2026
 ai-usage: ai-assisted
 ---
 
@@ -39,6 +39,16 @@ This `HttpClient` instance uses the base address to make subsequent requests. To
 
 > [!TIP]
 > Alternatively, you can create `HttpClient` instances by using a factory-pattern approach that allows you to configure any number of clients and consume them as dependency injection services. For more information, see [HTTP client factory with .NET](../../../core/extensions/httpclient-factory.md).
+
+### Add a delegating handler without dependency injection
+
+A <xref:System.Net.Http.DelegatingHandler> can process a request before passing it to the next handler. To configure a handler directly, pass the inner handler to its constructor and pass the resulting handler to the <xref:System.Net.Http.HttpClient> constructor.
+
+The following example adds a correlation ID to requests that don't already have one. The inner <xref:System.Net.Http.SocketsHttpHandler> sends the request and manages connections.
+
+:::code source="../snippets/httpclient/Program.CorrelationHandler.cs" id="correlation_handler":::
+
+Reuse the client returned by `CreateClientWithCorrelationHandler` across requests. Disposing the client also disposes its handler chain. For client lifetime recommendations, see [Guidelines for using HttpClient](httpclient-guidelines.md).
 
 ## Make an HTTP request
 
