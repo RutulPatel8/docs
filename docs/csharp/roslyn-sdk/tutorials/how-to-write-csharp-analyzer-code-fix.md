@@ -1,7 +1,7 @@
 ---
 title: "Tutorial: Write your first analyzer and code fix"
 description: This tutorial provides step-by-step instructions to build an analyzer and code fix using the .NET Compiler SDK (Roslyn APIs).
-ms.date: 02/17/2026
+ms.date: 12/15/2026
 ms.custom: mvc
 ---
 
@@ -36,6 +36,12 @@ Creating and validating your analyzer involves several steps:
 
 > [!NOTE]
 > You might get a compilation error (_MSB4062: The "CompareBuildTaskVersion" task couldn't be loaded_). To fix this error, update the NuGet packages in the solution by using NuGet Package Manager or use `Update-Package` in the Package Manager Console window.
+
+### Check the generated target frameworks
+
+The template creates projects with different purposes and target frameworks. Keep the analyzer and code fix projects on `netstandard2.0` so they can load in Visual Studio and in command-line builds. The Visual Studio extension (VSIX) project can target .NET Framework. If the VSIX build reports missing reference assemblies, install the [.NET Framework Developer Pack](../../../framework/install/guide-for-developers.md) for the version the VSIX project targets.
+
+Some template versions generate a test project that targets the out-of-support `netcoreapp3.1`. If test discovery reports a missing .NET Core 3.1 runtime, change the test project's `TargetFramework` to a [supported .NET version](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) that you have installed, such as `net10.0`. Update the test SDK and test framework packages as needed, restore the solution, and rerun the tests. The target framework change applies to the test project.
 
 ## Explore the analyzer template
 
