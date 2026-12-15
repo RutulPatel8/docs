@@ -1,7 +1,7 @@
 ---
 title: ADO.NET grain persistence
 description: Learn about ADO.NET grain persistence in .NET Orleans.
-ms.date: 02/06/2026
+ms.date: 12/15/2026
 ms.topic: how-to
 ms.custom: sfi-ropc-nochange
 ai-usage: ai-assisted
@@ -53,6 +53,18 @@ await host.RunAsync();
 ```
 
 Essentially, you only need to set the database-vendor-specific connection string and an `Invariant` (see [ADO.NET Configuration](../../host/configuration-guide/adonet-configuration.md)) identifying the vendor.
+
+## Connect to Azure SQL with Microsoft Entra ID
+
+For a silo running on an Azure host with a managed identity, use the `Microsoft.Data.SqlClient` invariant and set `AdoNetGrainStorageOptions.ConnectionString` to a connection string that selects managed identity authentication:
+
+```text
+Server=tcp:<server>.database.windows.net,1433;Database=<database>;Authentication=Active Directory Managed Identity;Encrypt=True;
+```
+
+Enable the identity on the host and grant it the database permissions needed to use the Orleans persistence schema. The example uses a system-assigned identity. For a user-assigned identity, add `User ID=<client-id>` to the connection string.
+
+The connection string selects the authentication mode. SqlClient obtains and renews tokens as needed when opening connections. With SqlClient 7.0 and later, install the matching `Microsoft.Data.SqlClient.Extensions.Azure` package to enable the driver's Microsoft Entra authentication modes. For prerequisites and other authentication modes, see [Microsoft Entra authentication with Microsoft.Data.SqlClient](/sql/connect/ado-net/sql/azure-active-directory-authentication).
 
 ## Configure serialization
 
