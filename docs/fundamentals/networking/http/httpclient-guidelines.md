@@ -1,7 +1,7 @@
 ---
 title: HttpClient guidelines for .NET
 description: Learn about using HttpClient instances to send HTTP requests and how you can manage clients using IHttpClientFactory in your .NET apps.
-ms.date: 10/22/2025
+ms.date: 12/15/2026
 ai-usage: ai-assisted
 ---
 
@@ -46,7 +46,7 @@ To summarize recommended `HttpClient` use in terms of lifetime management, you s
 
     If you desire the configurability that <xref:System.Net.Http.IHttpClientFactory> provides, we recommend using the [typed-client approach](../../../core/extensions/httpclient-factory.md#typed-clients).
 
-- In .NET Framework, use <xref:System.Net.Http.IHttpClientFactory> to manage your `HttpClient` instances. If you don't use the factory and instead create a new client instance for each request yourself, you can exhaust available ports.
+- In .NET Framework, reuse clients or handlers to avoid exhausting available ports. A long-lived client reuses connections, but the .NET Framework HTTP handler doesn't offer `SocketsHttpHandler.PooledConnectionLifetime` to refresh those connections periodically for DNS changes. Use <xref:System.Net.Http.IHttpClientFactory> for short-lived clients with pooled handlers. As the factory rotates handlers, new connections can pick up DNS changes.
 
     > [!WARNING]
     > If your app requires cookies, it's recommended to avoid using <xref:System.Net.Http.IHttpClientFactory>. Pooling the <xref:System.Net.Http.HttpMessageHandler> instances results in sharing of <xref:System.Net.CookieContainer> objects. Unanticipated <xref:System.Net.CookieContainer> sharing might leak cookies between unrelated parts of the application. Moreover, when <xref:Microsoft.Extensions.Http.HttpClientFactoryOptions.HandlerLifetime> expires, the handler is recycled, meaning that all cookies stored in its <xref:System.Net.CookieContainer> are lost.
