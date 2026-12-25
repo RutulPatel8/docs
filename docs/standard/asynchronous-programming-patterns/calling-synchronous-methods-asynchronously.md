@@ -1,7 +1,7 @@
 ---
 title: "Calling Synchronous Methods Asynchronously"
 description: Learn how to call synchronous methods asynchronously in .NET, using the BeginInvoke and EndInvoke methods.
-ms.date: "03/30/2017"
+ms.date: "12/25/2026"
 dev_langs:
   - "csharp"
   - "vb"
@@ -69,7 +69,9 @@ The code examples in this topic demonstrate four common ways to use `BeginInvoke
 
  You can obtain a <xref:System.Threading.WaitHandle> by using the <xref:System.IAsyncResult.AsyncWaitHandle> property of the <xref:System.IAsyncResult> returned by `BeginInvoke`. The <xref:System.Threading.WaitHandle> is signaled when the asynchronous call completes, and you can wait for it by calling the <xref:System.Threading.WaitHandle.WaitOne*> method.
 
- If you use a <xref:System.Threading.WaitHandle>, you can perform additional processing before or after the asynchronous call completes, but before calling `EndInvoke` to retrieve the results.
+If you only need the result, call `EndInvoke` directly. A wait handle lets you limit how long you wait before doing other work. For example, `result.AsyncWaitHandle.WaitOne(1000)` returns `false` if the call is still running after one second. You can then report progress and wait again. A timeout leaves the operation running.
+
+Once the handle is signaled, call `EndInvoke` once to retrieve the return value and any output parameters, or to observe an exception from the asynchronous method. The following example uses the parameterless `WaitOne` overload, which waits indefinitely.
 
 > [!NOTE]
 > The wait handle is not closed automatically when you call `EndInvoke`. If you release all references to the wait handle, system resources are freed when garbage collection reclaims the wait handle. To free the system resources as soon as you are finished using the wait handle, dispose of it by calling the <xref:System.Threading.WaitHandle.Close*?displayProperty=nameWithType> method. Garbage collection works more efficiently when disposable objects are explicitly disposed.
