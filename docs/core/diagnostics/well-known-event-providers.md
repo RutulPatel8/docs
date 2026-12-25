@@ -2,7 +2,7 @@
 title: Well-known event providers in .NET
 description: Review the providers and events published by the .NET runtime and libraries.
 ms.topic: reference
-ms.date: 12/21/2020
+ms.date: 12/25/2026
 ---
 
 # Well-known event providers in .NET
@@ -14,6 +14,14 @@ The .NET runtime and libraries write diagnostic events through a number of diffe
 ### "Microsoft-Windows-DotNETRuntime" provider
 
 This provider emits various events from the .NET runtime, including GC, loader, JIT, exception, and other events. Read more about each event from this provider in [Runtime Provider Events List](../../fundamentals/diagnostics/runtime-events.md).
+
+The provider name is the same on Windows, Linux, and macOS. On Linux, use [dotnet-trace](dotnet-trace.md) to collect events through [EventPipe](eventpipe.md). For example, to trace garbage collections in a running .NET process, replace `<PID>` with the process ID and run the following command:
+
+```dotnetcli
+dotnet-trace collect --process-id <PID> --profile gc-collect
+```
+
+Press Ctrl+C to stop collection and save the trace. The `gc-collect` profile captures garbage collections. To also sample object allocations, use `gc-verbose`.
 
 ### "Microsoft-DotNETCore-SampleProfiler" provider
 
