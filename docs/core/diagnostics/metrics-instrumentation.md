@@ -2,7 +2,7 @@
 title: Creating Metrics
 description: How to add new metrics to a .NET library or application
 ms.topic: tutorial
-ms.date: 11/19/2024
+ms.date: 12/25/2026
 ---
 
 # Creating metrics
@@ -682,6 +682,12 @@ public class MetricTests
 ```
 
 Each MetricCollector object records all measurements for one Instrument. If you need to verify measurements from multiple instruments, create one MetricCollector for each one.
+
+### Test observable instruments
+
+An observable instrument reports a value when a listener invokes its callback. For example, to test an `ObservableGauge` that reports pending orders, update the order count, then call `collector.RecordObservableInstruments()` before reading `collector.GetMeasurementSnapshot()`. Reading the snapshot alone doesn't invoke the callback.
+
+Call `RecordObservableInstruments` again after changing the count to collect a second measurement. The snapshot includes both observations unless you clear the recorded measurements.
 
 ### Test without dependency injection
 
