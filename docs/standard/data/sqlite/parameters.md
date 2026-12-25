@@ -1,6 +1,6 @@
 ---
 title: Parameters
-ms.date: 12/13/2019
+ms.date: 12/25/2026
 description: Learn how to use SQL parameters.
 ---
 # Parameters
@@ -12,6 +12,12 @@ Parameters can be prefixed with either `:`, `@`, or `$`.
 [!code-csharp[](../../../../samples/snippets/standard/data/sqlite/HelloWorldSample/Program.cs?name=snippet_Parameter)]
 
 See [Data types](types.md) for details about how .NET values are mapped to SQLite values.
+
+## Pass a SQL NULL
+
+To bind SQL `NULL`, set the parameter value to <xref:System.DBNull.Value>. If you pass C# `null` to `AddWithValue`, Microsoft.Data.Sqlite treats the parameter as unset and throws <xref:System.InvalidOperationException> when you execute the command.
+
+For example, for a nullable string named `name`, use `command.Parameters.AddWithValue("$name", (object?)name ?? DBNull.Value)` to send the string when it has a value and SQL `NULL` otherwise.
 
 ## Truncation
 
