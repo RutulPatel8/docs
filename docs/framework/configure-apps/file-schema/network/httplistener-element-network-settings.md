@@ -1,7 +1,7 @@
 ---
 description: "Learn more about: <httpListener> Element (Network Settings)"
 title: "<httpListener> Element (Network Settings)"
-ms.date: "03/30/2017"
+ms.date: "12/25/2026"
 ms.assetid: 62f121fd-3f2e-4033-bb39-48ae996bfbd9
 ---
 # `<httpListener>` Element (Network Settings)
@@ -16,9 +16,9 @@ Customizes parameters used by the <xref:System.Net.HttpListener> class.
 ## Syntax
 
 ```xml
-<httpListener
-  unescapeRequestUrl="true|false"
-/>
+<httpListener unescapeRequestUrl="true|false">
+  <timeouts headerWait="00:00:30" />
+</httpListener>
 ```
 
 ## Type
@@ -35,7 +35,20 @@ Customizes parameters used by the <xref:System.Net.HttpListener> class.
 
 ### Child Elements
 
- None.
+| Element | Description |
+|--|--|
+| `<timeouts>` | Optional. Sets default connection timeouts and the minimum response send rate for <xref:System.Net.HttpListener>. See <xref:System.Net.Configuration.HttpListenerTimeoutsElement>. |
+
+The `<timeouts>` element accepts the following optional attributes. Specify each duration as a <xref:System.TimeSpan> value, such as `00:00:30` for 30 seconds.
+
+| Attribute | Description |
+|--|--|
+| `entityBody` | Time allowed for the request body to arrive. |
+| `drainEntityBody` | Time allowed to read the remaining request body on a persistent connection. |
+| `requestQueue` | Time a request can wait in the queue before the listener picks it up. |
+| `idleConnection` | Time a connection can remain idle. |
+| `headerWait` | Time allowed to parse the request headers. |
+| `minSendBytesPerSecond` | Minimum response send rate in bytes per second. Specify an integer. |
 
 ### Parent Elements
 
